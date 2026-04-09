@@ -1,0 +1,101 @@
+<html>
+
+
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>    
+
+</head>
+
+
+<body>
+
+    <div style="display: flex; justify-content: space-between; padding: 10px 100px;" >
+    <div id="notesPresentation">Loading....</div>
+
+
+    <div>
+
+        <input id="userNote" type="text" placeholder="Enter Note"/>
+
+        <button onclick="addNotes()">Submit</button>
+    </div>
+
+
+    </div>
+
+
+    <script>
+
+async function addNotes(){
+
+    await axios.post("http://localhost:3000/notes" , 
+        {
+
+            note: document.getElementById("userNote").value
+        }, 
+        {
+            headers: {
+
+                token: localStorage.getItem("token")
+            }
+        }
+    )
+
+    // document.getElementById("notesPresentation").innerHTML = "";
+
+   const newDiv = document.createElement("div");
+
+   newDiv.innerHTML = document.getElementById("userNote").value;
+
+   newDiv.setAttribute("style", "border: 1px solid black; padding: 10px; margin-bottom: 10px;")
+
+   document.getElementById("notesPresentation").appendChild(newDiv);
+
+   document.getElementById("userNote").value = "";
+
+
+}
+
+
+async function getNotes(){
+
+
+    const res = await axios.get("http://localhost:3000/notes", {
+
+        headers: {
+
+            token: localStorage.getItem("token")
+        }
+    }
+    );
+
+    console.log(res.data.notes);
+
+    document.getElementById("notesPresentation").innerHTML = "";
+
+    for(let i=0; i<res.data.notes.length; i++){
+
+        const additionalDiv = document.createElement("div");
+
+        additionalDiv.innerHTML = res.data.notes[i].note;
+
+        console.log(res.data.notes[i]);
+        
+
+        additionalDiv.setAttribute("style", "border: 1px solid black; padding: 10px; margin: 10px;");
+
+        document.getElementById("notesPresentation").appendChild(additionalDiv);
+    }
+
+
+  
+}
+
+getNotes();
+
+</script>
+
+
+
+</body>
+</html>
